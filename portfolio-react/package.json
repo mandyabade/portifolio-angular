@@ -8,8 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-"publicar": "vite build --base=/portifolio-angular/ --outDir ../docs --emptyOutDir && cp ../docs/index.html ../docs/404.html"  },
-  "dependencies": {
+    "publicar": "vite build --base=/portifolio-angular/ --outDir ../docs --emptyOutDir && cp ../docs/index.html ../docs/404.html",
+    "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
