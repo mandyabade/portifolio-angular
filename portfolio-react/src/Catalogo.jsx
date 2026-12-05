@@ -6,6 +6,7 @@ function Catalogo() {
     const [tecnologias, setTecnologias] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
+    const [usandoReserva, setUsandoReserva] = useState(false);
 
     async function buscarTecnologias() {
         try {
@@ -16,9 +17,33 @@ function Catalogo() {
             }
 
             const dados = await resposta.json();
+
+            if (!Array.isArray(dados)) {
+                throw new Error('Resposta inválida da API.');
+            }
+
             setTecnologias(dados);
-        } catch (falha) {
-            setErro('Não foi possível carregar as tecnologias: ' + falha.message);
+        } catch {
+            try {
+                const respostaReserva = await fetch(
+                    `${import.meta.env.BASE_URL}tecnologias-reserva.json`
+                );
+
+                if (!respostaReserva.ok) {
+                    throw new Error('Arquivo de reserva não encontrado.');
+                }
+
+                const dadosReserva = await respostaReserva.json();
+
+                if (!Array.isArray(dadosReserva)) {
+                    throw new Error('Arquivo de reserva inválido.');
+                }
+
+                setTecnologias(dadosReserva);
+                setUsandoReserva(true);
+            } catch {
+                setErro('Não foi possível carregar as tecnologias. Tente novamente mais tarde.');
+            }
         } finally {
             setCarregando(false);
         }
@@ -33,6 +58,12 @@ function Catalogo() {
             <h2>Catálogo de tecnologias</h2>
 
             {carregando && <p>Carregando tecnologias...</p>}
+
+            {usandoReserva && (
+                <p className="aviso">
+                    A API está indisponível. Exibindo uma cópia de reserva das tecnologias.
+                </p>
+            )}
 
             {erro && <p className="erro">{erro}</p>}
 

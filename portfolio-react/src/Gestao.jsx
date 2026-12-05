@@ -3,6 +3,14 @@ import { useEffect, useState, useRef } from 'react';
 import NovoProjeto from './NovoProjeto';
 import API from './api.js';
 
+function mensagemErro(falha) {
+    if (falha instanceof TypeError || falha instanceof SyntaxError) {
+        return 'Não foi possível conectar à API. Verifique se o Codespace está ligado e se a porta 3000 está pública.';
+    }
+
+    return falha.message || 'Ocorreu um erro inesperado.';
+}
+
 function Gestao() {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
@@ -51,7 +59,7 @@ function Gestao() {
             const dados = await resposta.json();
 
             if (!resposta.ok) {
-                throw new Error(dados.erro || 'Erro ao entrar.');
+                throw new Error(dados.erro || 'Não foi possível entrar.');
             }
 
             localStorage.setItem('token', dados.token);
@@ -59,7 +67,7 @@ function Gestao() {
             setSenha('');
 
         } catch (falha) {
-            setErro(falha.message);
+            setErro(mensagemErro(falha));
         } finally {
             setCarregando(false);
         }
@@ -92,7 +100,7 @@ function Gestao() {
             setProjetos(dados);
 
         } catch (falha) {
-            setErro(falha.message);
+            setErro(mensagemErro(falha));
         } finally {
             setCarregando(false);
         }
@@ -162,7 +170,7 @@ function Gestao() {
             }
 
         } catch (falha) {
-            setErro(falha.message);
+            setErro(mensagemErro(falha));
         }
     }
 
@@ -242,17 +250,11 @@ function Gestao() {
 
             <h3>Projetos cadastrados</h3>
 
-            {carregando && (
-                <p>Carregando projetos...</p>
-            )}
+            {carregando && <p>Carregando projetos...</p>}
 
-            {erro && (
-                <p className="erro">{erro}</p>
-            )}
+            {erro && <p className="erro">{erro}</p>}
 
-            {aviso && (
-                <p className="aviso">{aviso}</p>
-            )}
+            {aviso && <p className="aviso">{aviso}</p>}
 
             {!carregando && projetos.length === 0 && !erro && (
                 <p>Nenhum projeto cadastrado.</p>
@@ -280,9 +282,7 @@ function Gestao() {
                         )}
 
                         <div className="acoes">
-                            <button
-                                onClick={() => editar(projeto)}
-                            >
+                            <button onClick={() => editar(projeto)}>
                                 Editar
                             </button>
 
